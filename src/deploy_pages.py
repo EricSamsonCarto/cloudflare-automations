@@ -23,8 +23,11 @@ from core.redirects import (
 REPO = "owner/repo"
 PROJECT = "my-site"
 DOMAIN = "example.com"
-APP_PROJECT = PROJECT
 BRANCH = "main"
+BUILD_CONFIG = {"build_command": "npm ci && npm run build", "destination_dir": "dist", "root_dir": ""}
+WATCH_PATHS = ["*"]
+IGNORE_PATHS = []
+NODE_VERSION = "26"
 PREVIEW_DEPLOYMENTS = "none"
 PREVIEW_ACCESS_EMAILS = ["you@example.com"]
 APPLY = False
@@ -34,8 +37,11 @@ def main(
     repo: str,
     project: str,
     domain: str,
-    app_project: str,
     branch: str,
+    build_config: dict[str, str],
+    watch_paths: list[str],
+    ignore_paths: list[str],
+    node_version: str,
     preview_setting: str,
     access_emails: list[str],
     apply: bool,
@@ -46,8 +52,11 @@ def main(
         repo: The GitHub repository as owner/name.
         project: The Pages project name (lowercase letters, digits, hyphens).
         domain: The bare domain, whose zone must be in this account.
-        app_project: The folder under app/projects to build.
         branch: The production branch.
+        build_config: The Pages build_config: build_command, destination_dir (output folder), root_dir.
+        watch_paths: Repo paths whose changes trigger a build, e.g. ["*"] for everything.
+        ignore_paths: Repo paths whose changes never trigger a build.
+        node_version: The NODE_VERSION used by the build.
         preview_setting: Which branches build previews: "none", "all", or "custom".
         access_emails: Emails allowed to view previews through Cloudflare Access; empty skips Access.
         apply: Whether to make the changes or only print what would change.
@@ -62,7 +71,9 @@ def main(
 
     pages_subdomain = f"{project}.pages.dev"
     domains = [domain, f"www.{domain}"]
-    create_git_project(client, account_id, project, repo, branch, app_project, preview_setting, apply)
+    create_git_project(
+        client, account_id, project, repo, branch, build_config, watch_paths, ignore_paths, node_version, preview_setting, apply
+    )
     if access_emails:
         protect_previews(client, account_id, project, access_emails, apply)
     for hostname in domains:
@@ -79,4 +90,16 @@ def main(
 
 
 if __name__ == "__main__":
-    main(REPO, PROJECT, DOMAIN, APP_PROJECT, BRANCH, PREVIEW_DEPLOYMENTS, PREVIEW_ACCESS_EMAILS, APPLY)
+    main(
+        REPO,
+        PROJECT,
+        DOMAIN,
+        BRANCH,
+        BUILD_CONFIG,
+        WATCH_PATHS,
+        IGNORE_PATHS,
+        NODE_VERSION,
+        PREVIEW_DEPLOYMENTS,
+        PREVIEW_ACCESS_EMAILS,
+        APPLY,
+    )

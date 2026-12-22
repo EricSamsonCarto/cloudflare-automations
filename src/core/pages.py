@@ -89,11 +89,14 @@ def create_git_project(
     name: str,
     repo: str,
     branch: str,
-    app_project: str,
+    build_config: dict[str, str],
+    watch_paths: list[str],
+    ignore_paths: list[str],
+    node_version: str,
     preview_setting: str,
     apply: bool,
 ) -> None:
-    """Create a Git-connected Pages project using the Conness GIS build settings.
+    """Create a Git-connected Pages project with the given build settings.
 
     Args:
         client: The Cloudflare client.
@@ -101,23 +104,22 @@ def create_git_project(
         name: The Pages project name.
         repo: The GitHub repository as owner/name.
         branch: The production branch.
-        app_project: The folder under app/projects to build.
+        build_config: The Pages build_config: build_command, destination_dir, root_dir.
+        watch_paths: Repo paths whose changes trigger a build.
+        ignore_paths: Repo paths whose changes never trigger a build.
+        node_version: The NODE_VERSION used by the build.
         preview_setting: Which branches build previews: "none", "all", or "custom".
         apply: Whether to create the project or only preview it.
     """
     owner, repo_name = repo.split("/", 1)
-    env_vars = {"env_vars": {"NODE_VERSION": {"type": "plain_text", "value": "26"}}}
-    if not announce(f"create Pages project {name} from {repo}@{branch}", apply):
+    env_vars = {"env_vars": {"NODE_VERSION": {"type": "plain_text", "value": node_version}}}
+    if not announce(f"create Pages project {name} from {repo}@{branch} with {build_config}", apply):
         return
     client.pages.projects.create(
         account_id=account_id,
         name=name,
         production_branch=branch,
-        build_config={
-            "build_command": f"npm ci && npm run build {app_project}",
-            "destination_dir": f"dist/{app_project}",
-            "root_dir": "app",
-        },
+        build_config=build_config,
         deployment_configs={"production": env_vars, "preview": env_vars},
         source={
             "type": "github",
@@ -129,8 +131,8 @@ def create_git_project(
                 "production_deployments_enabled": True,
                 "preview_deployment_setting": preview_setting,
                 "pr_comments_enabled": False,
-                "path_includes": ["app/*"],
-                "path_excludes": ["app/projects/_*"],
+                "path_includes": watch_paths,
+                "path_excludes": ignore_paths,
             },
         },
     )

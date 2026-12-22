@@ -32,4 +32,4 @@ def ensure_cname(client: Cloudflare, zone_id: str, name: str, target: str, apply
         print(f"SKIP: DNS record for {name} already exists, left unchanged")
         return
     if announce(f"create CNAME {name} -> {target}", apply):
-        client.dns.records.create(zone_id=zone_id, name=name, type="CNAME", content=target, proxied=True)
+        client.dns.records.create(zone_id=zone_id, name=name, type="CNAME", content=target, proxied=True, ttl=1)

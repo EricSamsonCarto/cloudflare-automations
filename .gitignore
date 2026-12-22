@@ -224,3 +224,6 @@ __marimo__/
 CLAUDE.md
 
 /.vscode
+
+# local copies of real deployments
+my-deployments/

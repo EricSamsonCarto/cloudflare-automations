@@ -6,7 +6,11 @@ Python scripts for deploying and managing Cloudflare Pages projects.
 Set the variables at the top of a script, then run it. Each one starts as a dry run that prints what it would change. Set `APPLY = True` to make the changes. Neither script deletes or replaces anything; they only add what's missing.
 
 - `src/redirect_to_custom_domains.py` goes through every Pages project that has a custom domain. It redirects the project's `pages.dev` address, its preview URLs, and `www` to that domain with a 301, and turns off preview builds.
-- `src/deploy_pages.py` creates a new Git-connected Pages project with the Conness GIS build settings. It attaches the domain and `www`, adds their DNS records, and sets up the same redirects. By default it turns preview builds off and puts preview URLs behind a Cloudflare Access policy for the emails you list.
+- `src/deploy_pages.py` creates a new Git-connected Pages project from any GitHub repo. Set `BUILD_CONFIG` to the build command, output folder and root folder (a plain static site needs only `destination_dir`), and `WATCH_PATHS` to the paths whose changes trigger a build. It attaches the domain and `www`, adds their DNS records, and sets up the same redirects. By default it turns preview builds off and puts preview URLs behind a Cloudflare Access policy for the emails you list.
+
+## GitHub access
+
+`deploy_pages.py` needs the Cloudflare Pages GitHub app to have access to the repo. The app is installed once from the Cloudflare dashboard (Workers & Pages, Create, Connect to Git). For each new repo, add it under Repository access on the app's GitHub settings page: [github.com/settings/installations/137047847](https://github.com/settings/installations/137047847).
 
 ## Cloudflare credentials
 
